@@ -150,16 +150,16 @@ function App() {
               {teamsStatus === 'loading' && (
                 <div className="mb-6">
                   <LoadingNotice
-                    title="Waking up the server and loading teams..."
-                    detail="The site isn't broken. The server sleeps when nobody is using it, so the first load can take a minute or more."
+                    title="Warming up the server…"
+                    detail="It naps when idle, so the first load can take a minute."
                   />
                 </div>
               )}
 
               {teamsStatus === 'error' && (
-                <div className="mb-6 p-4 bg-red-950 border border-red-900 rounded-lg text-red-200 text-center">
+                <div className="mb-6 text-center text-neutral-400">
                   <p>Couldn't reach the server. It may still be waking up.</p>
-                  <button onClick={() => { fetchTeams(); fetchModelStats() }} className="mt-2 underline font-semibold">
+                  <button onClick={() => { fetchTeams(); fetchModelStats() }} className="btn-primary mt-3">
                     Try again
                   </button>
                 </div>
@@ -198,8 +198,8 @@ function App() {
                 <div className="mt-4">
                   <LoadingNotice
                     delayMs={800}
-                    title="Generating your prediction..."
-                    detail="This one is taking a moment on our small server. Hang tight and keep this page open."
+                    title="Crunching the numbers…"
+                    detail="This one is taking a little longer than usual."
                   />
                 </div>
               )}
@@ -256,8 +256,8 @@ function App() {
             <p className="text-center text-neutral-400">Statistics are unavailable. Try again from the Predict tab.</p>
           ) : (
             <LoadingNotice
-              title="Loading model statistics..."
-              detail="The server may be waking up, which can take a minute or more."
+              title="Loading model statistics…"
+              detail="The server may still be waking up."
             />
           )
         )}
