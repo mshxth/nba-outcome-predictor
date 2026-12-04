@@ -1,7 +1,7 @@
 import React from 'react'
 import { getTeamColor } from '../teamColors'
 
-const TeamSelector = ({ label, teams, selectedTeam, onTeamChange, placeholder }) => {
+const TeamSelector = ({ label, teams, selectedTeam, onTeamChange, placeholder, disabled }) => {
   const teamColor = selectedTeam ? getTeamColor(selectedTeam) : '#FFFFFF'
 
   return (
@@ -12,7 +12,8 @@ const TeamSelector = ({ label, teams, selectedTeam, onTeamChange, placeholder })
       <select
         value={selectedTeam}
         onChange={(e) => onTeamChange(e.target.value)}
-        className="select-box"
+        disabled={disabled}
+        className="select-box disabled:opacity-50 disabled:cursor-wait"
         style={selectedTeam ? { borderColor: teamColor, borderWidth: '2px' } : {}}
       >
         <option value="">{placeholder}</option>

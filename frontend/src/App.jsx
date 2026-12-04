@@ -8,12 +8,26 @@ import PredictionResult from './components/PredictionResult'
 import StatsComparison from './components/StatsComparison'
 import ModelStats from './components/ModelStats'
 import PredictionBreakdown from './components/PredictionBreakdown'
+import LoadingNotice from './components/LoadingNotice'
 
 const API_BASE = 'https://nba-outcome-predictor.onrender.com/'
+
+// The API host sleeps when idle, so the first requests can be slow or fail while it wakes up.
+const getWithRetry = async (url, attempts = 6, delayMs = 5000) => {
+  for (let i = 1; ; i++) {
+    try {
+      return await axios.get(url, { timeout: 60000 })
+    } catch (err) {
+      if (i >= attempts) throw err
+      await new Promise(resolve => setTimeout(resolve, delayMs))
+    }
+  }
+}
 
 function App() {
   const [activeTab, setActiveTab] = useState('predict')
   const [teams, setTeams] = useState([])
+  const [teamsStatus, setTeamsStatus] = useState('loading') // 'loading' | 'ready' | 'error'
   const [homeTeam, setHomeTeam] = useState('')
   const [awayTeam, setAwayTeam] = useState('')
   const [prediction, setPrediction] = useState(null)
@@ -28,17 +42,20 @@ function App() {
   }, [])
 
   const fetchTeams = async () => {
+    setTeamsStatus('loading')
     try {
-      const response = await axios.get(`${API_BASE}/api/teams`)
+      const response = await getWithRetry(`${API_BASE}/api/teams`)
       setTeams(response.data.teams)
+      setTeamsStatus('ready')
     } catch (err) {
       console.error('Failed to fetch teams:', err)
+      setTeamsStatus('error')
     }
   }
 
   const fetchModelStats = async () => {
     try {
-      const response = await axios.get(`${API_BASE}/api/stats`)
+      const response = await getWithRetry(`${API_BASE}/api/stats`)
       setModelStats(response.data)
     } catch (err) {
       console.error('Failed to fetch model stats:', err)
@@ -129,6 +146,24 @@ function App() {
             {/* Game Setup */}
             <div className="card">
               <h2 className="card-header">Game Setup</h2>
+
+              {teamsStatus === 'loading' && (
+                <div className="mb-6">
+                  <LoadingNotice
+                    title="Waking up the server and loading teams..."
+                    detail="The site isn't broken. The server sleeps when nobody is using it, so the first load can take a minute or more."
+                  />
+                </div>
+              )}
+
+              {teamsStatus === 'error' && (
+                <div className="mb-6 p-4 bg-red-950 border border-red-900 rounded-lg text-red-200 text-center">
+                  <p>Couldn't reach the server. It may still be waking up.</p>
+                  <button onClick={() => { fetchTeams(); fetchModelStats() }} className="mt-2 underline font-semibold">
+                    Try again
+                  </button>
+                </div>
+              )}
               
               <div className="grid md:grid-cols-2 gap-6">
                 <TeamSelector
@@ -136,14 +171,16 @@ function App() {
                   teams={teams}
                   selectedTeam={homeTeam}
                   onTeamChange={setHomeTeam}
-                  placeholder="Select Home Team"
+                  placeholder={teamsStatus === 'loading' ? 'Loading teams...' : 'Select Home Team'}
+                  disabled={teamsStatus !== 'ready'}
                 />
                 <TeamSelector
                   label="Away Team"
                   teams={teams}
                   selectedTeam={awayTeam}
                   onTeamChange={setAwayTeam}
-                  placeholder="Select Away Team"
+                  placeholder={teamsStatus === 'loading' ? 'Loading teams...' : 'Select Away Team'}
+                  disabled={teamsStatus !== 'ready'}
                 />
               </div>
 
@@ -156,6 +193,16 @@ function App() {
                   {loading ? 'Analyzing...' : 'Generate Prediction'}
                 </button>
               </div>
+
+              {loading && (
+                <div className="mt-4">
+                  <LoadingNotice
+                    delayMs={800}
+                    title="Generating your prediction..."
+                    detail="This one is taking a moment on our small server. Hang tight and keep this page open."
+                  />
+                </div>
+              )}
 
               {error && (
                 <div className="mt-4 p-4 bg-red-950 border border-red-900 rounded-lg text-red-200 text-center">
@@ -202,8 +249,17 @@ function App() {
           </div>
         )}
 
-        {activeTab === 'stats' && modelStats && (
-          <ModelStats modelStats={modelStats} />
+        {activeTab === 'stats' && (
+          modelStats ? (
+            <ModelStats modelStats={modelStats} />
+          ) : teamsStatus === 'error' ? (
+            <p className="text-center text-neutral-400">Statistics are unavailable. Try again from the Predict tab.</p>
+          ) : (
+            <LoadingNotice
+              title="Loading model statistics..."
+              detail="The server may be waking up, which can take a minute or more."
+            />
+          )
         )}
 
         {activeTab === 'info' && (
