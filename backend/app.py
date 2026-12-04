@@ -4,7 +4,7 @@ from flask import Flask, request, jsonify
 from flask_cors import CORS
 
 # Import from current directory
-from ml_model import load_model, predict_game_outcome, get_model_info
+from ml_model import load_model, predict_game_outcome, get_model_info, default_date
 
 app = Flask(__name__)
 CORS(app)  # Enable CORS for frontend
@@ -91,7 +91,7 @@ def predict():
             "confidence": round(confidence * 100, 1),
             "home_team": home,
             "away_team": away,
-            "prediction_date": date or "2025-04-14"
+            "prediction_date": date or default_date()
         })
         
     except ValueError as e:

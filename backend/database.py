@@ -382,6 +382,14 @@ def get_recent_team_games(team, before_date, n):
     return rows
 
 
+def get_latest_game_date():
+    """Date of the most recent game in the database."""
+    conn = sqlite3.connect(DB_PATH)
+    latest = conn.execute('SELECT MAX(date) FROM games').fetchone()[0]
+    conn.close()
+    return latest
+
+
 def get_home_win(date, home, away):
     """Get if home team won."""
     conn = sqlite3.connect(DB_PATH)

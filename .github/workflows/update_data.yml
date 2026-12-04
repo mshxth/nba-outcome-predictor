@@ -2,10 +2,9 @@ name: Update NBA data
 
 on:
   schedule:
-    # Weekly (Sundays, 09:00 UTC) during the offseason -- there are no games to
-    # scrape, this just catches trades/signings on team pages. Switch this to
-    # '0 9 * * *' (nightly) once the 2026-27 season starts in October.
-    - cron: '0 9 * * 0'
+    # Nightly (09:00 UTC) during the season so new results reach predictions the next day.
+    # The model itself is only retrained on Sundays. In the offseason, '0 9 * * 0' is enough.
+    - cron: '0 9 * * *'
   workflow_dispatch:
     inputs:
       retrain:

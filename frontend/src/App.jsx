@@ -9,6 +9,7 @@ import StatsComparison from './components/StatsComparison'
 import ModelStats from './components/ModelStats'
 import PredictionBreakdown from './components/PredictionBreakdown'
 import LoadingNotice from './components/LoadingNotice'
+import { featureLabels, windowText, count } from './modelInfo'
 
 const API_BASE = 'https://nba-outcome-predictor.onrender.com/'
 
@@ -237,8 +238,8 @@ function App() {
                   <div className="text-neutral-400 mt-1">Model Accuracy</div>
                 </div>
                 <div className="stat-card text-center">
-                  <div className="text-3xl font-bold text-white">2,462</div>
-                  <div className="text-neutral-400 mt-1">Total Games</div>
+                  <div className="text-3xl font-bold text-white">{count(modelStats.n_games)}</div>
+                  <div className="text-neutral-400 mt-1">Games Trained On</div>
                 </div>
                 <div className="stat-card text-center">
                   <div className="text-3xl font-bold text-white">{modelStats.features}</div>
@@ -267,30 +268,29 @@ function App() {
             <h2 className="card-header">About This Project</h2>
             <div className="space-y-4 text-neutral-300">
               <p>
-                This NBA game outcome predictor uses a <strong className="text-white">Random Forest machine learning model</strong> trained 
-                on {modelStats?.features || 12} key basketball statistics to predict game winners.
+                This NBA game outcome predictor uses a{' '}
+                <strong className="text-white">{modelStats?.model_type || 'machine learning'}</strong> model
+                {modelStats?.n_games && <> trained on {count(modelStats.n_games)} games through {modelStats.trained_through}</>}.
+                Team stats are averaged over each team's {windowText(modelStats?.windows)}.
               </p>
               <div>
                 <h3 className="text-lg font-bold text-white mb-2">Features Used:</h3>
                 <ul className="list-disc list-inside space-y-1">
-                  <li>Offensive Rating (ORtg)</li>
-                  <li>Effective Field Goal Percentage (eFG%)</li>
-                  <li>Turnover Percentage (TOV%)</li>
-                  <li>Offensive Rebound Percentage (ORB%)</li>
-                  <li>Injury Impact (Value & Advanced Metrics)</li>
-                  <li>Team Performance Trends</li>
+                  {featureLabels(modelStats?.feature_names).map(label => <li key={label}>{label}</li>)}
                 </ul>
               </div>
-              <div>
-                <h3 className="text-lg font-bold text-white mb-2">Model Performance:</h3>
-                <p>
-                  Achieves <strong className="text-white">{modelStats?.accuracy}% accuracy</strong> on test data,
-                  competitive with professional sports analytics models.
-                </p>
-              </div>
+              {modelStats?.test_season && (
+                <div>
+                  <h3 className="text-lg font-bold text-white mb-2">Model Performance:</h3>
+                  <p>
+                    <strong className="text-white">{modelStats.accuracy}% accuracy</strong> on the held-out{' '}
+                    {modelStats.test_season} season. A single season is a noisy measure.
+                  </p>
+                </div>
+              )}
               <div className="pt-4 border-t border-neutral-800">
                 <p className="text-sm text-neutral-500">
-                  Data sourced from Basketball Reference • Model: {modelStats?.model_type}
+                  Data sourced from Basketball Reference{modelStats?.data_through && ` • Games through ${modelStats.data_through}`}
                 </p>
               </div>
             </div>

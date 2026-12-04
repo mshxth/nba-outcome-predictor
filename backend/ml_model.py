@@ -2,16 +2,17 @@
 
 import pickle
 from datetime import datetime
+from zoneinfo import ZoneInfo
 from functools import lru_cache
 from pathlib import Path
 
 # Import from current directory (backend folder)
 from config import TEAM_TO_ABBR, CURRENT_TEAMS
 from data import (
-    get_game_window_features,
+    GAME_WINDOWS, get_game_window_features,
     get_current_team_injuries, scrape_back_to_back, get_injury_value, get_injury_advanced
 )
-from database import get_game_id, get_game_injuries
+from database import get_game_id, get_game_injuries, get_latest_game_date
 
 # Paths - use local files
 MODEL_PATH = str(Path(__file__).resolve().parent / 'models' / 'trained_model.pkl')
@@ -19,6 +20,11 @@ MODEL_PATH = str(Path(__file__).resolve().parent / 'models' / 'trained_model.pkl
 # Global cache for the loaded model (injuries/player stats now come straight from the
 # DB, refreshed by pipeline/scrape_teams.py, so no separate request-time cache is needed)
 _model_cache = None
+
+
+def default_date():
+    """Today in US Eastern time (the NBA schedule's clock): predictions use every game before today."""
+    return datetime.now(ZoneInfo("America/New_York")).date().isoformat()
 
 
 def load_model():
@@ -83,7 +89,7 @@ def predict_game_outcome(home_team, away_team, model_data, date=None):
     
     # Use provided date or default
     if date is None:
-        prediction_date = "2025-04-14"
+        prediction_date = default_date()
     else:
         try:
             datetime.strptime(date, "%Y-%m-%d")
@@ -139,10 +145,21 @@ def predict_game_outcome(home_team, away_team, model_data, date=None):
 
 def get_model_info(model_data):
     """Get information about the model."""
+    model_type = {
+        'lr': 'Logistic Regression',
+        'rf': 'Random Forest Classifier',
+    }.get(model_data.get('kind'), 'Random Forest Classifier')
     return {
+        # Accuracy on the held-out test_season (a single season, so noisy)
         "accuracy": round(model_data.get('accuracy', 0) * 100, 2),
         "features": len(model_data.get('features', [])),
-        "model_type": "Random Forest Classifier"
+        "model_type": model_type,
+        "test_season": model_data.get('test_season'),
+        "n_games": model_data.get('n_games'),
+        "trained_through": model_data.get('trained_through'),
+        "feature_names": list(model_data.get('features', [])),
+        "windows": list(GAME_WINDOWS),
+        "data_through": get_latest_game_date(),
     }
 
 
@@ -157,7 +174,7 @@ def get_team_comparison_stats(home_team, away_team, date=None):
         raise ValueError(f"Invalid away team: {away_team}")
     
     # Use provided date or default
-    prediction_date = date if date else "2025-04-14"
+    prediction_date = date if date else default_date()
     
     try:
         datetime.strptime(prediction_date, "%Y-%m-%d")
@@ -167,6 +184,8 @@ def get_team_comparison_stats(home_team, away_team, date=None):
     # Get cached stats
     stats = get_cached_team_stats(prediction_date, home_team, away_team)
     
+    efg = {side: stats[f'{side}_efg'] * 100 for side in ('home', 'away')}
+
     # Get current injuries (from the DB, refreshed by pipeline/scrape_teams.py)
     home_injuries = get_current_team_injuries(home_team)
     away_injuries = get_current_team_injuries(away_team)
@@ -193,9 +212,9 @@ def get_team_comparison_stats(home_team, away_team, date=None):
             },
             {
                 "metric": "eFG%",
-                "home": f"{stats['home_efg']:.1f}%",
-                "away": f"{stats['away_efg']:.1f}%",
-                "advantage": get_advantage(stats['home_efg'], stats['away_efg'])
+                "home": f"{efg['home']:.1f}%",
+                "away": f"{efg['away']:.1f}%",
+                "advantage": get_advantage(efg['home'], efg['away'])
             },
             {
                 "metric": "TOV%",
@@ -210,9 +229,9 @@ def get_team_comparison_stats(home_team, away_team, date=None):
                 "advantage": get_advantage(stats['home_orb'], stats['away_orb'])
             },
             {
-                "metric": "Injury Impact",
-                "home": "High" if len(home_injuries or []) > 2 else "Medium" if len(home_injuries or []) > 0 else "Low",
-                "away": "High" if len(away_injuries or []) > 2 else "Medium" if len(away_injuries or []) > 0 else "Low",
+                "metric": "Players Injured (not used by model)",
+                "home": str(len(home_injuries or [])),
+                "away": str(len(away_injuries or [])),
                 "advantage": get_advantage(len(away_injuries or []), len(home_injuries or []))
             },
             {
@@ -225,13 +244,13 @@ def get_team_comparison_stats(home_team, away_team, date=None):
         "breakdown": {
             "home": {
                 "off_rtg": stats['home_rtg'],
-                "efg_pct": stats['home_efg'],
+                "efg_pct": efg['home'],
                 "tov_pct": stats['home_tov'],
                 "orb_pct": stats['home_orb']
             },
             "away": {
                 "off_rtg": stats['away_rtg'],
-                "efg_pct": stats['away_efg'],
+                "efg_pct": efg['away'],
                 "tov_pct": stats['away_tov'],
                 "orb_pct": stats['away_orb']
             }
