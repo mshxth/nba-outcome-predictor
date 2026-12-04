@@ -2,14 +2,16 @@ import { useState, useEffect } from 'react'
 import axios from 'axios'
 import { GiBasketballBall } from 'react-icons/gi'
 import { BiStats } from 'react-icons/bi'
-import { AiOutlineInfoCircle } from 'react-icons/ai'
+import { AiOutlineInfoCircle, AiOutlineExperiment } from 'react-icons/ai'
 import TeamSelector from './components/TeamSelector'
 import PredictionResult from './components/PredictionResult'
 import StatsComparison from './components/StatsComparison'
 import ModelStats from './components/ModelStats'
+import HowItWorks from './components/HowItWorks'
+import Process from './components/Process'
 import PredictionBreakdown from './components/PredictionBreakdown'
 import LoadingNotice from './components/LoadingNotice'
-import { featureLabels, windowText, count } from './modelInfo'
+import { count } from './modelInfo'
 
 const API_BASE = 'https://nba-outcome-predictor.onrender.com/'
 
@@ -98,8 +100,9 @@ function App() {
 
   const tabs = [
     { id: 'predict', label: 'Predict', icon: <GiBasketballBall /> },
-    { id: 'stats', label: 'Statistics', icon: <BiStats /> },
-    { id: 'info', label: 'Info', icon: <AiOutlineInfoCircle /> }
+    { id: 'stats', label: 'Current Model', icon: <BiStats /> },
+    { id: 'info', label: 'How It Works', icon: <AiOutlineInfoCircle /> },
+    { id: 'process', label: 'My Process', icon: <AiOutlineExperiment /> }
   ]
 
   return (
@@ -124,12 +127,12 @@ function App() {
         </header>
 
         {/* Tabs */}
-        <div className="flex justify-center gap-2 mb-8 border-b border-neutral-800">
+        <div className="flex flex-wrap justify-center gap-1 md:gap-2 mb-8 border-b border-neutral-800">
           {tabs.map(tab => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-6 py-3 font-semibold transition border-b-2 ${
+              className={`flex items-center gap-2 px-3 md:px-6 py-3 font-semibold transition border-b-2 ${
                 activeTab === tab.id
                   ? 'border-white text-white'
                   : 'border-transparent text-neutral-500 hover:text-neutral-300'
@@ -263,39 +266,9 @@ function App() {
           )
         )}
 
-        {activeTab === 'info' && (
-          <div className="card">
-            <h2 className="card-header">About This Project</h2>
-            <div className="space-y-4 text-neutral-300">
-              <p>
-                This NBA game outcome predictor uses a{' '}
-                <strong className="text-white">{modelStats?.model_type || 'machine learning'}</strong> model
-                {modelStats?.n_games && <> trained on {count(modelStats.n_games)} games through {modelStats.trained_through}</>}.
-                Team stats are averaged over each team's {windowText(modelStats?.windows)}.
-              </p>
-              <div>
-                <h3 className="text-lg font-bold text-white mb-2">Features Used:</h3>
-                <ul className="list-disc list-inside space-y-1">
-                  {featureLabels(modelStats?.feature_names).map(label => <li key={label}>{label}</li>)}
-                </ul>
-              </div>
-              {modelStats?.test_season && (
-                <div>
-                  <h3 className="text-lg font-bold text-white mb-2">Model Performance:</h3>
-                  <p>
-                    <strong className="text-white">{modelStats.accuracy}% accuracy</strong> on the held-out{' '}
-                    {modelStats.test_season} season. A single season is a noisy measure.
-                  </p>
-                </div>
-              )}
-              <div className="pt-4 border-t border-neutral-800">
-                <p className="text-sm text-neutral-500">
-                  Data sourced from Basketball Reference{modelStats?.data_through && ` • Games through ${modelStats.data_through}`}
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
+        {activeTab === 'info' && <HowItWorks modelStats={modelStats} />}
+
+        {activeTab === 'process' && <Process />}
       </div>
     </div>
   )

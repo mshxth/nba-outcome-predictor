@@ -1,0 +1,92 @@
+{
+  "firstSeason": "2016-17",
+  "lastSeason": "2025-26",
+  "nSeasons": 10,
+  "models": [
+    {
+      "name": "Logistic regression (live)",
+      "logloss": 0.6235,
+      "acc": 64.93
+    },
+    {
+      "name": "Ensemble: logistic + LightGBM",
+      "logloss": 0.6245,
+      "acc": 64.88
+    },
+    {
+      "name": "Neural network (MLP)",
+      "logloss": 0.6284,
+      "acc": 64.98
+    },
+    {
+      "name": "LightGBM (boosted trees)",
+      "logloss": 0.6294,
+      "acc": 64.36
+    },
+    {
+      "name": "Random forest",
+      "logloss": 0.6323,
+      "acc": 64.43
+    },
+    {
+      "name": "Baseline: always pick the home team",
+      "logloss": 0.6869,
+      "acc": 56.16
+    }
+  ],
+  "injuries": [
+    {
+      "name": "Logistic regression",
+      "without": 0.6235,
+      "withInjuries": 0.623
+    },
+    {
+      "name": "Ensemble: logistic + LightGBM",
+      "without": 0.6245,
+      "withInjuries": 0.6226
+    },
+    {
+      "name": "Neural network (MLP)",
+      "without": 0.6284,
+      "withInjuries": 0.6272
+    },
+    {
+      "name": "LightGBM (boosted trees)",
+      "without": 0.6294,
+      "withInjuries": 0.6264
+    },
+    {
+      "name": "Random forest",
+      "without": 0.6323,
+      "withInjuries": 0.6336
+    }
+  ],
+  "windows": [
+    {
+      "name": "Last 3 and 15 games",
+      "logloss": 0.6453,
+      "acc": 63.07
+    },
+    {
+      "name": "Last 7 and 30 days (original)",
+      "logloss": 0.6335,
+      "acc": 63.97
+    },
+    {
+      "name": "Last 10 and 30 games",
+      "logloss": 0.6284,
+      "acc": 64.43
+    },
+    {
+      "name": "Last 10, 30 and 90 games (live)",
+      "logloss": 0.6235,
+      "acc": 64.93
+    }
+  ],
+  "nested": {
+    "picked": 0.6242,
+    "original": 0.6336,
+    "better": 9,
+    "seasons": 10
+  }
+}
