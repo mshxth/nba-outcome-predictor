@@ -11,7 +11,7 @@ import HowItWorks from './components/HowItWorks'
 import Process from './components/Process'
 import PredictionBreakdown from './components/PredictionBreakdown'
 import LoadingNotice from './components/LoadingNotice'
-import { count } from './modelInfo'
+import { count, typicalAccuracy } from './modelInfo'
 
 const API_BASE = 'https://nba-outcome-predictor.onrender.com/'
 
@@ -118,11 +118,9 @@ function App() {
           </div>
           <p className="text-neutral-400 text-lg">
             Powered by Machine Learning
-            {modelStats && (
-              <span className="ml-3 text-white font-medium">
-                Model Accuracy: {modelStats.accuracy}%
-              </span>
-            )}
+            <span className="ml-3 text-white font-medium">
+              Average Accuracy: {typicalAccuracy.value}%
+            </span>
           </p>
         </header>
 
@@ -237,8 +235,8 @@ function App() {
             {modelStats && (
               <div className="grid md:grid-cols-3 gap-4">
                 <div className="stat-card text-center">
-                  <div className="text-3xl font-bold text-white">{modelStats.accuracy}%</div>
-                  <div className="text-neutral-400 mt-1">Model Accuracy</div>
+                  <div className="text-3xl font-bold text-white">{typicalAccuracy.value}%</div>
+                  <div className="text-neutral-400 mt-1">Average Accuracy ({typicalAccuracy.seasons} seasons)</div>
                 </div>
                 <div className="stat-card text-center">
                   <div className="text-3xl font-bold text-white">{count(modelStats.n_games)}</div>

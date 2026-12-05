@@ -1,3 +1,5 @@
+import results from './experiments.json'
+
 // Everything shown about the model comes from /api/stats, so it follows each retrain.
 const LABELS = {
   'ORtg': 'Offensive Rating (ORtg)',
@@ -18,3 +20,11 @@ export const windowText = (windows) =>
     : 'recent games'
 
 export const count = (n) => (n ? n.toLocaleString() : '—')
+
+// The one headline accuracy used across the site: the live model's average over all test seasons.
+// A single season swings more, so it is only shown labelled with its season.
+export const typicalAccuracy = {
+  value: results.models.find(m => m.name.includes('(live)')).acc.toFixed(1),
+  homeBaseline: results.models.find(m => m.name.startsWith('Baseline')).acc.toFixed(1),
+  seasons: results.nSeasons
+}

@@ -1,5 +1,5 @@
 import React from 'react'
-import { count } from '../modelInfo'
+import { count, typicalAccuracy } from '../modelInfo'
 import { Section } from './ui'
 
 const Stat = ({ value, label, note }) => (
@@ -19,9 +19,9 @@ const ModelStats = ({ modelStats }) => (
     >
       <div className="grid md:grid-cols-3 gap-4">
         <Stat
-          value={`${modelStats.accuracy}%`}
-          label="Accuracy"
-          note={`Share of winners picked correctly in the ${modelStats.test_season || 'held-out'} season, which this test model never trained on. One season is noisy; see My Process for the 10-season average.`}
+          value={`${typicalAccuracy.value}%`}
+          label="Average accuracy"
+          note={`Winners picked correctly when this setup was tested on ${typicalAccuracy.seasons} past seasons, each using only earlier games. Always picking the home team gets ${typicalAccuracy.homeBaseline}%.${modelStats.test_season ? ` Single seasons vary: ${modelStats.test_season} came in at ${modelStats.accuracy}%.` : ''}`}
         />
         <Stat
           value={count(modelStats.n_games)}
